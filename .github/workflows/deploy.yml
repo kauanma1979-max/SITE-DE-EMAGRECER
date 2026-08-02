@@ -1,1 +1,29 @@
+name: Deploy Automático InfinityFree
+# Quando executar: toda vez que enviar alterações para a branch main
+on:
+  push:
+    branches:
+      - main
 
+# O que fazer
+jobs:
+  enviar_para_hospedagem:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Pega todos os arquivos do seu repositório
+      - name: Pegar arquivos do repositório
+        uses: actions/checkout@v4
+
+      # 2. Envia os arquivos para a InfinityFree via FTP
+      - name: Enviar por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_TARGET_FOLDER }}
+          exclude: |
+            **/.git**
+            **/.github**
+            **/wp-config.php**
+            **/wp-content/uploads/**
